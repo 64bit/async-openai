@@ -1,8 +1,9 @@
 use async_openai::types::chat::{
-    ChatCompletionRequestSystemMessageArgs, ChatCompletionRequestUserMessageArgs,
-    ChatCompletionStreamOptions, CreateChatCompletionRequest, CreateChatCompletionRequestArgs,
-    FunctionCallStream,
+    ChatCompletionMessageToolCalls, ChatCompletionRequestSystemMessageArgs,
+    ChatCompletionRequestUserMessageArgs, ChatCompletionStreamOptions, CreateChatCompletionRequest,
+    CreateChatCompletionRequestArgs, FunctionCallStream,
 };
+use serde_json::json;
 
 #[test]
 fn chat_types_serde() {
@@ -26,6 +27,28 @@ fn chat_types_serde() {
     // deserialize the request
     let deserialized: CreateChatCompletionRequest = serde_json::from_str(&serialized).unwrap();
     assert_eq!(request, deserialized);
+}
+
+#[test]
+fn custom_tool_call_round_trips_with_custom_field() {
+    let value = json!({
+        "id": "call_1",
+        "type": "custom",
+        "custom": {
+            "name": "run_sql",
+            "input": "select 1"
+        }
+    });
+
+    let tool_call: ChatCompletionMessageToolCalls =
+        serde_json::from_value(value.clone()).expect("deserialize custom tool call");
+
+    let ChatCompletionMessageToolCalls::Custom(custom_tool_call) = &tool_call else {
+        panic!("expected custom tool call");
+    };
+    assert_eq!(custom_tool_call.custom.name, "run_sql");
+    assert_eq!(custom_tool_call.custom.input, "select 1");
+    assert_eq!(serde_json::to_value(tool_call).unwrap(), value);
 }
 
 #[test]
