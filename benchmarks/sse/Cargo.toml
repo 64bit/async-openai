@@ -1,0 +1,25 @@
+[workspace]
+
+[package]
+name = "sse-comparison"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dev-dependencies]
+async-openai = { path = "../../async-openai", default-features = false, features = ["chat-completion", "responses"] }
+bytes = "1"
+divan = { package = "codspeed-divan-compat", version = "=4.7.0" }
+eventsource-stream = "=0.2.3"
+futures = "0.3"
+http = "1"
+reqwest = { version = "0.13", default-features = false, features = ["stream"] }
+russe = { version = "=0.4.0", features = ["reqwest-0_13"] }
+serde = "1"
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "macros"] }
+tokio-stream = "0.1"
+
+[[bench]]
+name = "stream"
+harness = false
