@@ -474,7 +474,7 @@ pub struct ChatCompletionMessageCustomToolCall {
     /// The ID of the tool call.
     pub id: String,
     /// The custom tool that the model called.
-    pub custom_tool: CustomTool,
+    pub custom: CustomTool,
 }
 
 #[derive(Debug, Serialize, Deserialize, Default, Clone, PartialEq)]
