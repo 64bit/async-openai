@@ -1,6 +1,7 @@
 use async_openai::types::chat::{
-    ChatCompletionMessageToolCalls, ChatCompletionRequestSystemMessageArgs,
-    ChatCompletionRequestUserMessageArgs, ChatCompletionStreamOptions, CreateChatCompletionRequest,
+    ChatCompletionFunctions, ChatCompletionMessageToolCalls,
+    ChatCompletionRequestSystemMessageArgs, ChatCompletionRequestUserMessageArgs,
+    ChatCompletionStreamOptions, ChatCompletionTools, CreateChatCompletionRequest,
     CreateChatCompletionRequestArgs, FunctionCallStream,
 };
 use serde_json::json;
@@ -49,6 +50,37 @@ fn custom_tool_call_round_trips_with_custom_field() {
     assert_eq!(custom_tool_call.custom.name, "run_sql");
     assert_eq!(custom_tool_call.custom.input, "select 1");
     assert_eq!(serde_json::to_value(tool_call).unwrap(), value);
+}
+
+#[test]
+fn custom_tool_definition_preserves_optional_fields() {
+    for custom in [
+        json!({"name": "lookup"}),
+        json!({"name": "lookup", "format": {"type": "text"}}),
+        json!({
+            "name": "lookup",
+            "description": "Look up a value",
+            "format": {
+                "type": "grammar",
+                "grammar": {"syntax": "regex", "definition": "[a-z]+"}
+            }
+        }),
+    ] {
+        let value = json!({"type": "custom", "custom": custom});
+        let tool: ChatCompletionTools = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(serde_json::to_value(tool).unwrap(), value);
+    }
+}
+
+#[test]
+fn legacy_function_definition_preserves_optional_parameters() {
+    for value in [
+        json!({"name": "lookup"}),
+        json!({"name": "lookup", "parameters": {"type": "object"}}),
+    ] {
+        let function: ChatCompletionFunctions = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(serde_json::to_value(function).unwrap(), value);
+    }
 }
 
 #[test]

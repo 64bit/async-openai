@@ -572,7 +572,8 @@ pub struct ChatCompletionFunctions {
     /// The parameters the functions accepts, described as a JSON Schema object. See the [guide](https://platform.openai.com/docs/guides/text-generation/function-calling) for examples, and the [JSON Schema reference](https://json-schema.org/understanding-json-schema/) for documentation about the format.
     ///
     /// Omitting `parameters` defines a function with an empty parameter list.
-    pub parameters: serde_json::Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parameters: Option<serde_json::Value>,
 }
 
 #[derive(Clone, Serialize, Debug, Deserialize, PartialEq)]
@@ -608,10 +609,12 @@ pub struct CustomToolProperties {
     pub name: String,
 
     /// Optional description of the custom tool, used to provide more context.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
 
     /// The input format for the custom tool. Default is unconstrained text.
-    pub format: CustomToolPropertiesFormat,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub format: Option<CustomToolPropertiesFormat>,
 }
 
 #[derive(Clone, Serialize, Default, Debug, Deserialize, PartialEq)]
