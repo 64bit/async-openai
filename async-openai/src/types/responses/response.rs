@@ -1910,6 +1910,7 @@ pub struct ResponseLogProb {
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Default)]
 pub struct OutputTextContent {
     /// The annotations of the text output.
+    #[serde(default)]
     pub annotations: Vec<Annotation>,
     pub logprobs: Option<Vec<LogProb>>,
     /// The text output from the model.
@@ -1986,8 +1987,10 @@ pub struct RefusalContent {
 pub struct OutputMessage {
     /// The content of the output message.
     pub content: Vec<OutputMessageContent>,
-    /// The unique ID of the output message.
-    pub id: String,
+    /// The unique ID of the output message. Populated when the message is returned via API;
+    /// absent when a previous assistant message is replayed as input.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     /// The role of the output message. Always `assistant`.
     pub role: AssistantRole,
     /// Labels this assistant message as intermediate commentary (`commentary`) or
@@ -1996,7 +1999,8 @@ pub struct OutputMessage {
     pub phase: Option<MessagePhase>,
     /// The status of the message input. One of `in_progress`, `completed`, or
     /// `incomplete`. Populated when input items are returned via API.
-    pub status: OutputStatus,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<OutputStatus>,
     ///// The type of the output message. Always `message`.
     //pub r#type: MessageType,
 }

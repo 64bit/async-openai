@@ -175,3 +175,43 @@ fn input_item_strict_message_multimodal_without_detail_defaults() {
         other => panic!("expected Item::Message(Input), got {other:?}"),
     }
 }
+
+#[test]
+fn assistant_output_message_replayed_without_id_status_or_annotations_deserializes() {
+    // Shape sent by the official clients when replaying a previous assistant turn.
+    let request: async_openai::types::responses::CreateResponse = serde_json::from_value(json!({
+        "model": "gpt-5.5",
+        "input": [
+            {
+                "type": "message",
+                "role": "assistant",
+                "content": [{"type": "output_text", "text": "hello"}]
+            },
+            {
+                "type": "message",
+                "role": "user",
+                "content": [{"type": "input_text", "text": "what did you say to me last?"}]
+            }
+        ]
+    }))
+    .expect("deserialize create response with replayed assistant message");
+
+    let async_openai::types::responses::InputParam::Items(items) = request.input else {
+        panic!("expected item list input");
+    };
+    let InputItem::Item(Item::Message(MessageItem::Output(message))) = &items[0] else {
+        panic!("expected assistant output message, got {:?}", items[0]);
+    };
+    assert_eq!(message.id, None);
+    assert_eq!(message.status, None);
+
+    let serialized = serde_json::to_value(&items[0]).expect("serialize replayed message");
+    assert_eq!(
+        serialized,
+        json!({
+            "type": "message",
+            "role": "assistant",
+            "content": [{"type": "output_text", "text": "hello", "annotations": [], "logprobs": null}]
+        })
+    );
+}
