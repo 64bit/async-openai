@@ -175,3 +175,80 @@ fn input_item_strict_message_multimodal_without_detail_defaults() {
         other => panic!("expected Item::Message(Input), got {other:?}"),
     }
 }
+
+#[test]
+fn shell_call_output_outcome_nesting() {
+    // We want to validate that a shell_call_output correctly deserialises here.
+    let input = json!([
+      {
+        "id": "sh_123",
+        "type": "shell_call",
+        "status": "completed",
+        "action": {
+          "commands": [
+            "node --version"
+          ],
+          "max_output_length": null,
+          "timeout_ms": null
+        },
+        "call_id": "call_456",
+        "environment": {
+          "type": "container_reference",
+          "container_id": "cntr_789"
+        }
+      },
+      {
+        "id": "sho_abc",
+        "type": "shell_call_output",
+        "status": "completed",
+        "call_id": "call_456",
+        "max_output_length": null,
+        "output": [
+          {
+            "outcome": {
+              "type": "exit",
+              "exit_code": 0
+            },
+            "stderr": "",
+            "stdout": "v22.16.0\n"
+          }
+        ]
+      },
+      {
+        "id": "msg_def",
+        "type": "message",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "annotations": [],
+            "logprobs": [],
+            "text": "```text\nv22.16.0\n```"
+          }
+        ],
+        "phase": "final_answer",
+        "role": "assistant"
+      }
+    ]);
+
+    let items: Vec<OutputItem> =
+        serde_json::from_value(input.clone()).expect("output items deserialise");
+
+    let shell_call_output = items
+        .iter()
+        .find_map(|item| {
+            if let OutputItem::ShellCallOutput(output) = item {
+                Some(output)
+            } else {
+                None
+            }
+        })
+        .expect("shell call output item");
+
+    assert_eq!(&shell_call_output.id, "sho_abc");
+    assert_eq!(shell_call_output.output.len(), 1);
+
+    // We may as well test a round trip.
+    let serialised = serde_json::to_value(&items).expect("output items serialise");
+    assert_eq!(serialised, input);
+}
