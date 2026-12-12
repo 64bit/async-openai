@@ -103,7 +103,9 @@ impl Webhooks {
             .unwrap()
             .as_secs() as i64;
 
-        if now - timestamp_seconds > tolerance_seconds {
+        // Compare against now - tolerance rather than computing now - timestamp,
+        // which overflows for very negative timestamps.
+        if timestamp_seconds < now - tolerance_seconds {
             return Err(WebhookError::Invalid(
                 "webhook timestamp is too old".to_string(),
             ));
@@ -324,6 +326,23 @@ mod tests {
                 assert!(msg.contains("too new"));
             }
             _ => panic!("Expected InvalidSignature error"),
+        }
+    }
+
+    #[test]
+    fn test_timestamp_very_negative() {
+        // The timestamp header comes from the request. `now - i64::MIN` overflows,
+        // which must not panic and must still be rejected as too old.
+        let result = Webhooks::verify_signature(
+            r#"{"test":"data"}"#,
+            "any_signature",
+            &i64::MIN.to_string(),
+            "webhook_test",
+            &BASE64.encode(b"test_secret"),
+        );
+        match result {
+            Err(WebhookError::Invalid(msg)) => assert!(msg.contains("too old")),
+            other => panic!("Expected too old error, got {other:?}"),
         }
     }
 
