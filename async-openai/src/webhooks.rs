@@ -94,9 +94,13 @@ impl Webhooks {
         tolerance_seconds: i64,
     ) -> Result<(), WebhookError> {
         // Validate timestamp to prevent replay attacks
+        // A Unix timestamp is never negative. Rejecting negative values also keeps
+        // `now - timestamp_seconds` below from overflowing.
         let timestamp_seconds = timestamp
             .parse::<i64>()
-            .map_err(|_| WebhookError::Invalid("invalid timestamp format".to_string()))?;
+            .ok()
+            .filter(|t| *t >= 0)
+            .ok_or_else(|| WebhookError::Invalid("invalid timestamp format".to_string()))?;
 
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -324,6 +328,27 @@ mod tests {
                 assert!(msg.contains("too new"));
             }
             _ => panic!("Expected InvalidSignature error"),
+        }
+    }
+
+    #[test]
+    fn test_negative_timestamp() {
+        // The timestamp header comes from the request. A negative value is rejected
+        // up front; `i64::MIN` used to overflow `now - timestamp`.
+        for timestamp in ["-1".to_string(), i64::MIN.to_string()] {
+            let result = Webhooks::verify_signature(
+                r#"{"test":"data"}"#,
+                "any_signature",
+                &timestamp,
+                "webhook_test",
+                &BASE64.encode(b"test_secret"),
+            );
+            match result {
+                Err(WebhookError::Invalid(msg)) => {
+                    assert_eq!(msg, "invalid timestamp format")
+                }
+                other => panic!("Expected invalid timestamp error for {timestamp}, got {other:?}"),
+            }
         }
     }
 
