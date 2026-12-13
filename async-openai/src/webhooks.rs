@@ -94,18 +94,20 @@ impl Webhooks {
         tolerance_seconds: i64,
     ) -> Result<(), WebhookError> {
         // Validate timestamp to prevent replay attacks
+        // A Unix timestamp is never negative. Rejecting negative values also keeps
+        // `now - timestamp_seconds` below from overflowing.
         let timestamp_seconds = timestamp
             .parse::<i64>()
-            .map_err(|_| WebhookError::Invalid("invalid timestamp format".to_string()))?;
+            .ok()
+            .filter(|t| *t >= 0)
+            .ok_or_else(|| WebhookError::Invalid("invalid timestamp format".to_string()))?;
 
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_secs() as i64;
 
-        // Compare against now - tolerance rather than computing now - timestamp,
-        // which overflows for very negative timestamps.
-        if timestamp_seconds < now - tolerance_seconds {
+        if now - timestamp_seconds > tolerance_seconds {
             return Err(WebhookError::Invalid(
                 "webhook timestamp is too old".to_string(),
             ));
@@ -330,19 +332,23 @@ mod tests {
     }
 
     #[test]
-    fn test_timestamp_very_negative() {
-        // The timestamp header comes from the request. `now - i64::MIN` overflows,
-        // which must not panic and must still be rejected as too old.
-        let result = Webhooks::verify_signature(
-            r#"{"test":"data"}"#,
-            "any_signature",
-            &i64::MIN.to_string(),
-            "webhook_test",
-            &BASE64.encode(b"test_secret"),
-        );
-        match result {
-            Err(WebhookError::Invalid(msg)) => assert!(msg.contains("too old")),
-            other => panic!("Expected too old error, got {other:?}"),
+    fn test_negative_timestamp() {
+        // The timestamp header comes from the request. A negative value is rejected
+        // up front; `i64::MIN` used to overflow `now - timestamp`.
+        for timestamp in ["-1".to_string(), i64::MIN.to_string()] {
+            let result = Webhooks::verify_signature(
+                r#"{"test":"data"}"#,
+                "any_signature",
+                &timestamp,
+                "webhook_test",
+                &BASE64.encode(b"test_secret"),
+            );
+            match result {
+                Err(WebhookError::Invalid(msg)) => {
+                    assert_eq!(msg, "invalid timestamp format")
+                }
+                other => panic!("Expected invalid timestamp error for {timestamp}, got {other:?}"),
+            }
         }
     }
 
