@@ -153,7 +153,7 @@ async fn reader_task(mut reader: WsReader, ws_close_tx: Sender<()>) -> Result<()
                                 "Response did not complete: status={:?}, details={:?}",
                                 event.response.status, event.response.status_details
                             )
-                                .into());
+                            .into());
                         }
                         println!("reader: response completed");
                         ws_close_tx.send(()).map_err(|_| "Writer already exited")?;
