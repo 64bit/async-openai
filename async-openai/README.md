@@ -175,7 +175,7 @@ For demonstration:
 client
   .chat()
   // override default path
-  .path("/v1/messages")
+  .path("/v1/messages")?
   // query can be a struct or a map too - additive
   .query(&[("limit", "10")])?
   // header for unique id for this API request - additive
