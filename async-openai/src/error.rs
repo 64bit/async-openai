@@ -144,8 +144,5 @@ pub struct WrappedError {
 
 #[cfg(feature = "_api")]
 pub(crate) fn map_deserialization_error(e: serde_json::Error, bytes: &[u8]) -> OpenAIError {
-    let json_content = String::from_utf8_lossy(bytes);
-    tracing::error!("failed deserialization of: {}", json_content);
-
-    OpenAIError::JSONDeserialize(e, json_content.to_string())
+    OpenAIError::JSONDeserialize(e, String::from_utf8_lossy(bytes).into_owned())
 }

@@ -214,6 +214,7 @@ jsonschema = { version = "0.64", default-features = false }
 http = "1"
 tokio-test = "0.4"
 serde_json = "1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
 
 [[test]]
 name = "openapi"

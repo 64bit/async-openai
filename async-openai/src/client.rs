@@ -741,13 +741,11 @@ async fn read_error_response(response: Response) -> OpenAIError {
 
     if status.is_server_error() {
         // OpenAI does not guarantee server errors are returned as JSON so we cannot deserialize them.
-        let message: String = String::from_utf8_lossy(&bytes).into_owned();
-        tracing::warn!("Server error: {status} - {message}");
         return OpenAIError::ApiError(ApiErrorResponse {
             status_code: status,
             api_error: ApiError {
                 misalignment: None,
-                message,
+                message: String::from_utf8_lossy(&bytes).into_owned(),
                 r#type: None,
                 param: None,
                 code: None,
@@ -874,6 +872,78 @@ where
     });
 
     Box::pin(tokio_stream::wrappers::UnboundedReceiverStream::new(rx))
+}
+
+#[cfg(all(test, not(target_family = "wasm")))]
+mod response_error_tests {
+    use std::sync::{Arc, Mutex};
+
+    use futures::StreamExt;
+    use http::{Response, StatusCode};
+    use tracing_subscriber::{layer::Context, prelude::*, Registry};
+
+    use super::{read_error_response, stream, OpenAIError};
+
+    #[derive(Clone, Default)]
+    struct Logs(Arc<Mutex<String>>);
+
+    impl tracing_subscriber::Layer<Registry> for Logs {
+        fn on_event(&self, event: &tracing::Event<'_>, _: Context<'_, Registry>) {
+            let mut logs = self.0.lock().unwrap();
+            event.record(
+                &mut |_: &tracing::field::Field, value: &dyn std::fmt::Debug| {
+                    logs.push_str(&format!("{value:?}"));
+                },
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn stream_returns_invalid_event_without_logging_it() {
+        let logs = Logs::default();
+        // The stream reader runs on this test's current-thread runtime.
+        let _guard = tracing::subscriber::set_default(Registry::default().with(logs.clone()));
+
+        let body = "data: \"model output\"\n\ndata: 42\n\ndata: [DONE]\n\n";
+        let mut events = stream::<u64>(Response::new(body).into()).await;
+        assert!(matches!(
+            events.next().await,
+            Some(Err(OpenAIError::JSONDeserialize(_, content))) if content == r#""model output""#
+        ));
+        assert_eq!(events.next().await.unwrap().unwrap(), 42);
+        assert!(events.next().await.is_none());
+        assert!(!logs.0.lock().unwrap().contains("model output"));
+    }
+
+    #[tokio::test]
+    async fn http_errors_return_bodies_without_logging_them() {
+        let logs = Logs::default();
+        let _guard = tracing::subscriber::set_default(Registry::default().with(logs.clone()));
+
+        let response = Response::builder()
+            .status(StatusCode::BAD_REQUEST)
+            .body("not a JSON error")
+            .unwrap();
+        assert!(matches!(
+            read_error_response(response.into()).await,
+            OpenAIError::JSONDeserialize(_, content) if content == "not a JSON error"
+        ));
+
+        let response = Response::builder()
+            .status(StatusCode::BAD_GATEWAY)
+            .body("upstream response")
+            .unwrap();
+        let err = read_error_response(response.into()).await;
+        let OpenAIError::ApiError(err) = err else {
+            panic!("expected an API error");
+        };
+        assert_eq!(err.status_code, StatusCode::BAD_GATEWAY);
+        assert_eq!(err.api_error.message, "upstream response");
+
+        let logs = logs.0.lock().unwrap();
+        assert!(!logs.contains("upstream response"));
+        assert!(!logs.contains("not a JSON error"));
+    }
 }
 
 #[cfg(all(test, feature = "middleware", not(target_family = "wasm")))]
