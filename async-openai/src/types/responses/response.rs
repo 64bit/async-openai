@@ -1825,9 +1825,10 @@ pub enum ToolChoiceOptions {
     Required,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ResponseErrorCode {
+    #[default]
     ServerError,
     RateLimitExceeded,
     InvalidPrompt,
@@ -1854,7 +1855,7 @@ pub enum ResponseErrorCode {
 }
 
 /// An error that occurred while generating the response.
-#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Default)]
 pub struct ResponseError {
     /// A machine-readable error code that was returned.
     pub code: ResponseErrorCode,
