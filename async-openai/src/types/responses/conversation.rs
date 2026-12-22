@@ -99,9 +99,10 @@ pub struct ConversationItemList {
     pub last_id: Option<String>,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum MessageStatus {
+    #[default]
     InProgress,
     Incomplete,
     Completed,
