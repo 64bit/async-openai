@@ -357,7 +357,7 @@ pub struct ResponseCodeInterpreterCallWsInterpreting {
 }
 
 /// Emitted when the model response is complete.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct ResponseWsCompleted {
     #[serde(flatten)]
     pub event: ResponseCompletedEvent,
@@ -390,7 +390,7 @@ pub struct ResponseContentPartWsDone {
 }
 
 /// An event that is emitted when a response is created.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct ResponseWsCreated {
     #[serde(flatten)]
     pub event: ResponseCreatedEvent,
@@ -511,7 +511,7 @@ pub struct ResponseShellCallOutputContentWsDone {
 }
 
 /// Emitted when the response is in progress.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct ResponseInWsProgress {
     #[serde(flatten)]
     pub event: ResponseInProgressEvent,
@@ -522,7 +522,7 @@ pub struct ResponseInWsProgress {
 }
 
 /// An event that is emitted when a response fails.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct ResponseWsFailed {
     #[serde(flatten)]
     pub event: ResponseFailedEvent,
@@ -537,7 +537,7 @@ pub struct ResponseWsFailed {
 /// Over WebSocket, steering can finish a response with `response.incomplete_details.reason` set to
 /// `steered`, followed automatically by a successor `response.created` that commits the queued
 /// steering input.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct ResponseWsIncomplete {
     #[serde(flatten)]
     pub event: ResponseIncompleteEvent,
@@ -857,7 +857,7 @@ pub struct ResponseOutputTextAnnotationWsAdded {
 }
 
 /// Emitted when a response is queued and waiting to be processed.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct ResponseWsQueued {
     #[serde(flatten)]
     pub event: ResponseQueuedEvent,
