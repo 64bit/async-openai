@@ -52,10 +52,15 @@ pub enum GraderTextSimilarityEvaluationMetric {
     Bleu,
     Gleu,
     Meteor,
+    #[serde(rename = "rouge_1")]
     Rouge1,
+    #[serde(rename = "rouge_2")]
     Rouge2,
+    #[serde(rename = "rouge_3")]
     Rouge3,
+    #[serde(rename = "rouge_4")]
     Rouge4,
+    #[serde(rename = "rouge_5")]
     Rouge5,
     RougeL,
 }
