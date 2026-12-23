@@ -2109,7 +2109,8 @@ pub struct FileSearchToolCallResult {
     /// additional information about the object in a structured format, and querying for objects
     /// API or the dashboard. Keys are strings with a maximum length of 64 characters
     /// . Values are strings with a maximum length of 512 characters, booleans, or numbers.
-    pub attributes: HashMap<String, serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attributes: Option<HashMap<String, serde_json::Value>>,
     /// The unique ID of the file.
     pub file_id: String,
     /// The name of the file.

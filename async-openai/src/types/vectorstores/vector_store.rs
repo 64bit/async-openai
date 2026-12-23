@@ -400,6 +400,7 @@ impl From<Vec<String>> for VectorStoreSearchQuery {
 pub enum AttributeValue {
     String(String),
     Number(i64),
+    Float(f64),
     Boolean(bool),
 }
 
@@ -412,6 +413,12 @@ impl From<String> for AttributeValue {
 impl From<i64> for AttributeValue {
     fn from(value: i64) -> Self {
         Self::Number(value)
+    }
+}
+
+impl From<f64> for AttributeValue {
+    fn from(value: f64) -> Self {
+        Self::Float(value)
     }
 }
 
@@ -478,7 +485,7 @@ pub struct VectorStoreSearchResultItem {
     pub score: f32, // minimum: 0, maximum: 1
 
     /// Attributes of the vector store file.
-    pub attributes: VectorStoreFileAttributes,
+    pub attributes: Option<VectorStoreFileAttributes>,
 
     /// Content chunks from the file.
     pub content: Vec<VectorStoreSearchResultContentObject>,
