@@ -132,14 +132,19 @@ pub enum TextSimilarityMetric {
     /// METEOR score.
     Meteor,
     /// ROUGE-1.
+    #[serde(rename = "rouge_1")]
     Rouge1,
     /// ROUGE-2.
+    #[serde(rename = "rouge_2")]
     Rouge2,
     /// ROUGE-3.
+    #[serde(rename = "rouge_3")]
     Rouge3,
     /// ROUGE-4.
+    #[serde(rename = "rouge_4")]
     Rouge4,
     /// ROUGE-5.
+    #[serde(rename = "rouge_5")]
     Rouge5,
     /// ROUGE-L.
     RougeL,

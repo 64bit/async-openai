@@ -236,6 +236,10 @@ name = "embeddings"
 required-features = ["embedding-types"]
 
 [[test]]
+name = "graders"
+required-features = ["grader-types"]
+
+[[test]]
 name = "ser_de"
 required-features = ["chat-completion-types"]
 
