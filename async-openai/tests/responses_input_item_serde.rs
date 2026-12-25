@@ -252,3 +252,26 @@ fn shell_call_output_outcome_nesting() {
     let serialised = serde_json::to_value(&items).expect("output items serialise");
     assert_eq!(serialised, input);
 }
+
+#[test]
+fn file_search_call_result_with_null_attributes_deserializes() {
+    let output_item: OutputItem = serde_json::from_value(json!({
+        "type": "file_search_call",
+        "id": "fs_123",
+        "status": "completed",
+        "queries": ["quarterly revenue"],
+        "results": [{
+            "attributes": null,
+            "file_id": "file-abc123",
+            "filename": "report.pdf",
+            "score": 0.5,
+            "text": "Revenue grew."
+        }]
+    }))
+    .expect("deserialize file search call");
+
+    let OutputItem::FileSearchCall(call) = output_item else {
+        panic!("expected a file search call");
+    };
+    assert_eq!(call.results.unwrap()[0].attributes, None);
+}
