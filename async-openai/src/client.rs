@@ -771,9 +771,19 @@ pub(crate) async fn stream<O>(response: Response) -> crate::types::stream::Strea
 where
     O: DeserializeOwned + crate::traits::MaybeSend + 'static,
 {
-    stream_mapped_raw_events(response, |event| {
-        serde_json::from_str::<O>(&event.data)
-            .map_err(|error| map_deserialization_error(error, event.data.as_bytes()))
+    let status_code = response.status();
+    stream_mapped_raw_events(response, move |event| {
+        serde_json::from_str::<O>(&event.data).map_err(|error| {
+            // The API can report a failure after the stream has started by
+            // sending an event whose data is an error object.
+            match serde_json::from_str::<WrappedError>(&event.data) {
+                Ok(wrapped) => OpenAIError::ApiError(ApiErrorResponse {
+                    status_code,
+                    api_error: wrapped.error,
+                }),
+                Err(_) => map_deserialization_error(error, event.data.as_bytes()),
+            }
+        })
     })
     .await
 }
@@ -981,6 +991,57 @@ mod tests {
 
         assert_eq!(first, json!({ "ok": true }));
         assert_eq!(request_count.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn stream_returns_api_error_for_an_error_event() {
+        let service = service_fn(move |_factory: HttpRequestFactory| async move {
+            Ok::<reqwest::Response, OpenAIError>(
+                HttpResponse::builder()
+                    .status(200)
+                    .header("content-type", "text/event-stream")
+                    .body(reqwest::Body::from(concat!(
+                        "data: {\"id\":\"chunk-1\"}\n\n",
+                        "data: {\"error\":{\"message\":\"The server had an error\",",
+                        "\"type\":\"server_error\",\"param\":null,\"code\":null}}\n\n",
+                    )))
+                    .unwrap()
+                    .into(),
+            )
+        });
+
+        let client = Client::with_config(
+            OpenAIConfig::new()
+                .with_api_base("http://example.test")
+                .with_api_key("test-key"),
+        )
+        .with_http_service(service);
+
+        #[derive(Debug, serde::Deserialize)]
+        struct Chunk {
+            id: String,
+        }
+
+        let mut stream = client
+            .post_stream::<_, Chunk>(
+                "/chat/completions",
+                json!({ "stream": true }),
+                &RequestOptions::new(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(stream.next().await.unwrap().unwrap().id, "chunk-1");
+
+        match stream.next().await.unwrap() {
+            Err(OpenAIError::ApiError(error)) => {
+                assert_eq!(error.status_code, 200);
+                assert_eq!(error.api_error.message, "The server had an error");
+                assert_eq!(error.api_error.r#type.as_deref(), Some("server_error"));
+            }
+            other => panic!("expected an API error, got {other:?}"),
+        }
+        assert!(stream.next().await.is_none());
     }
 
     #[tokio::test]
