@@ -5,7 +5,7 @@ use async_openai::{
     traits::EventType,
     types::responses::{
         CreateResponseArgs, InputMessage, InputRole, OutputItem, OutputMessageContent,
-        ResponseFormatJsonSchema, ResponseStreamEvent,
+        ReasoningEffort, ResponseFormatJsonSchema, ResponseStreamEvent,
     },
     Client,
 };
@@ -40,8 +40,9 @@ async fn chain_of_thought(client: &Client<OpenAIConfig>) -> Result<(), Box<dyn E
     });
 
     let request = CreateResponseArgs::default()
-        .model("gpt-4o-2024-08-06")
+        .model("gpt-6-luna")
         .max_output_tokens(512u32)
+        .reasoning(ReasoningEffort::None)
         .text(ResponseFormatJsonSchema {
             description: Some(
                 "A step-by-step reasoning process for solving math problems".to_string(),
@@ -102,8 +103,9 @@ async fn structured_data_extraction(client: &Client<OpenAIConfig>) -> Result<(),
     let text = "Hi, I'm Sarah Johnson. I'm 28 years old and I work as a software engineer in San Francisco. You can reach me at sarah.johnson@email.com.";
 
     let request = CreateResponseArgs::default()
-        .model("gpt-4o-2024-08-06")
+        .model("gpt-6-luna")
         .max_output_tokens(256u32)
+        .reasoning(ReasoningEffort::None)
         .text(ResponseFormatJsonSchema {
             description: Some("Extract structured information from text".to_string()),
             name: "person_info".to_string(),
@@ -187,8 +189,9 @@ async fn ui_generation(client: &Client<OpenAIConfig>) -> Result<(), Box<dyn Erro
     });
 
     let request = CreateResponseArgs::default()
-        .model("gpt-4o-2024-08-06")
+        .model("gpt-6-luna")
         .max_output_tokens(1024u32)
+        .reasoning(ReasoningEffort::None)
         .text(ResponseFormatJsonSchema {
             description: Some("Generate HTML and CSS code for UI components".to_string()),
             name: "ui_component".to_string(),
@@ -252,8 +255,9 @@ async fn moderation(client: &Client<OpenAIConfig>) -> Result<(), Box<dyn Error>>
     let content_to_moderate = "How do I prepare for a job interview?";
 
     let request = CreateResponseArgs::default()
-        .model("gpt-4o-2024-08-06")
+        .model("gpt-6-luna")
         .max_output_tokens(256u32)
+        .reasoning(ReasoningEffort::None)
         .text(ResponseFormatJsonSchema {
             description: Some("Analyze content for policy violations and provide structured moderation results".to_string()),
             name: "moderation_result".to_string(),
@@ -315,7 +319,7 @@ async fn streaming_structured_output(client: &Client<OpenAIConfig>) -> Result<()
     });
 
     let request = CreateResponseArgs::default()
-        .model("gpt-4.1")
+        .model("gpt-6-luna")
         .stream(true)
         .text(ResponseFormatJsonSchema {
             description: Some("Extract entities from the input text".to_string()),

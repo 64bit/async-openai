@@ -24,7 +24,7 @@ async fn chat(client: &Client<OpenAIConfig>) -> Result<(), Box<dyn Error>> {
                     "content": "What do you think about life?"
                 }
             ],
-            "model": "gpt-4o",
+            "model": "gpt-6-luna",
             "store": false
         }))
         .await?;
@@ -52,7 +52,7 @@ async fn chat_stream(client: &Client<OpenAIConfig>) -> Result<(), Box<dyn Error>
                     "content": "What do you think about life?"
                 }
             ],
-            "model": "gpt-4o",
+            "model": "gpt-6-luna",
             "stream": true
         }))
         .await?;

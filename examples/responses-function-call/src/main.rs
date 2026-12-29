@@ -2,7 +2,7 @@ use async_openai::{
     traits::EventType,
     types::responses::{
         CreateResponseArgs, EasyInputMessage, FunctionCallOutput, FunctionCallOutputItemParam,
-        FunctionTool, FunctionToolCall, InputItem, InputParam, Item, OutputItem,
+        FunctionTool, FunctionToolCall, InputItem, InputParam, Item, OutputItem, ReasoningEffort,
         ResponseStreamEvent, Tool,
     },
     Client,
@@ -86,7 +86,8 @@ async fn run_non_streaming() -> Result<(), Box<dyn Error>> {
 
     let request = CreateResponseArgs::default()
         .max_output_tokens(512u32)
-        .model("gpt-4.1")
+        .reasoning(ReasoningEffort::None)
+        .model("gpt-6-luna")
         .input(InputParam::Items(input_items.clone()))
         .tools(tools.clone())
         .build()?;
@@ -149,7 +150,8 @@ async fn run_non_streaming() -> Result<(), Box<dyn Error>> {
 
     let request = CreateResponseArgs::default()
         .max_output_tokens(512u32)
-        .model("gpt-4.1")
+        .reasoning(ReasoningEffort::None)
+        .model("gpt-6-luna")
         .input(InputParam::Items(input_items))
         .tools(tools)
         .build()?;
@@ -208,7 +210,8 @@ async fn run_streaming() -> Result<(), Box<dyn Error>> {
 
     let request = CreateResponseArgs::default()
         .max_output_tokens(512u32)
-        .model("gpt-4.1")
+        .reasoning(ReasoningEffort::None)
+        .model("gpt-6-luna")
         .stream(true)
         .input(InputParam::Items(input_items.clone()))
         .tools(tools.clone())
@@ -336,7 +339,8 @@ async fn run_streaming() -> Result<(), Box<dyn Error>> {
 
     let request = CreateResponseArgs::default()
         .max_output_tokens(512u32)
-        .model("gpt-4.1")
+        .reasoning(ReasoningEffort::None)
+        .model("gpt-6-luna")
         .stream(true)
         .input(InputParam::Items(input_items))
         .tools(tools)

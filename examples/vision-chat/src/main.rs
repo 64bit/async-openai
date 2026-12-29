@@ -4,7 +4,7 @@ use async_openai::{
     types::chat::{
         ChatCompletionRequestMessageContentPartImage, ChatCompletionRequestMessageContentPartText,
         ChatCompletionRequestUserMessageArgs, CreateChatCompletionRequestArgs, ImageDetail,
-        ImageUrl,
+        ImageUrl, ReasoningEffort,
     },
     Client,
 };
@@ -19,8 +19,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
         "https://images.unsplash.com/photo-1554990772-0bea55d510d5?q=80&w=512&auto=format";
 
     let request = CreateChatCompletionRequestArgs::default()
-        .model("gpt-4o-mini")
-        .max_tokens(300_u32)
+        .model("gpt-6-luna")
+        .max_completion_tokens(300_u32)
+        .reasoning_effort(ReasoningEffort::None)
         .messages([ChatCompletionRequestUserMessageArgs::default()
             .content(vec![
                 ChatCompletionRequestMessageContentPartText::from("What is this image?").into(),

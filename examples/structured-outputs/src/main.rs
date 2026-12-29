@@ -3,7 +3,7 @@ use std::error::Error;
 use async_openai::{
     types::chat::{
         ChatCompletionRequestSystemMessage, ChatCompletionRequestUserMessage,
-        CreateChatCompletionRequestArgs, ResponseFormat, ResponseFormatJsonSchema,
+        CreateChatCompletionRequestArgs, ReasoningEffort, ResponseFormat, ResponseFormatJsonSchema,
     },
     Client,
 };
@@ -44,8 +44,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
     };
 
     let request = CreateChatCompletionRequestArgs::default()
-        .max_tokens(512u32)
-        .model("gpt-4o-2024-08-06")
+        .max_completion_tokens(512u32)
+        .reasoning_effort(ReasoningEffort::None)
+        .model("gpt-6-luna")
         .messages([
             ChatCompletionRequestSystemMessage::from(
                 "You are a helpful math tutor. Guide the user through the solution step by step.",

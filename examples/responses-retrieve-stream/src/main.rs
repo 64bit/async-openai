@@ -13,7 +13,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     // First, create a response with background=true and stream=true
     println!("Creating a respose with background=true and stream=true ...");
     let create_request = CreateResponseArgs::default()
-        .model("gpt-4.1")
+        .model("gpt-6-luna")
         .background(true)
         .stream(true)
         .input("Write a function in Rust that adds two u32 and returns u64'")
