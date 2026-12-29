@@ -140,14 +140,14 @@ async fn send_background_response() -> Result<String, Box<dyn std::error::Error>
     // Create OpenAI client (will use OPENAI_API_KEY env var)
     let client = Client::new();
 
-    info!("   Model: gpt-4o-mini");
+    info!("   Model: gpt-6-luna");
     info!("   Prompt: \"What is the day today?\"");
     info!("   Background: true (to receive webhook events)");
     info!("");
 
     // Create a background response request
     let request = CreateResponseArgs::default()
-        .model("gpt-4o-mini")
+        .model("gpt-6-luna")
         .background(true) // Enable background processing to trigger webhooks
         .input(InputParam::Items(vec![InputItem::EasyMessage(
             EasyInputMessage {

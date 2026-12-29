@@ -11,7 +11,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = Client::new();
 
     let request = CreateResponseArgs::default()
-        .model("gpt-4.1")
+        .model("gpt-6-luna")
         .stream(true)
         .input("Write a haiku about programming.")
         .build()?;

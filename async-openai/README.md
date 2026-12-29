@@ -133,7 +133,7 @@ let response: Value = client
                     "content": "What do you think about life?"
                 }
             ],
-            "model": "gpt-4o",
+            "model": "gpt-6-luna",
             "store": false
         }))
         .await?;

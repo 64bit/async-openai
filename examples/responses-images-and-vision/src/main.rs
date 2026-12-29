@@ -17,7 +17,7 @@ async fn analyze_image_url(client: &Client<OpenAIConfig>) -> Result<(), Box<dyn 
     let image_url =
         "https://images.unsplash.com/photo-1554990772-0bea55d510d5?q=80&w=512&auto=format";
     let request = CreateResponseArgs::default()
-        .model("gpt-4.1-mini")
+        .model("gpt-6-luna")
         .input(InputMessage {
             content: vec![
                 "what is in this image? Along with count of objects in the image?".into(),
@@ -63,7 +63,7 @@ async fn analyze_image_url(client: &Client<OpenAIConfig>) -> Result<(), Box<dyn 
 
 async fn generate_image(client: &Client<OpenAIConfig>) -> Result<(), Box<dyn Error>> {
     let request = CreateResponseArgs::default()
-        .model("gpt-4.1-mini")
+        .model("gpt-6-luna")
         .input("Generate an image of gray tabby cat hugging an otter with an orange scarf")
         .tools(ImageGenTool::default())
         .build()?;

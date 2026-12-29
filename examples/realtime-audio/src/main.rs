@@ -41,7 +41,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     // Connect using the client secret.
     let mut request =
-        "wss://api.openai.com/v1/realtime?model=gpt-realtime".into_client_request()?;
+        "wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1".into_client_request()?;
     request
         .headers_mut()
         .insert("Authorization", format!("Bearer {}", secret.value).parse()?);
@@ -142,9 +142,9 @@ async fn reader_task(mut reader: WsReader, ws_close_tx: Sender<()>) -> Result<()
                         audio_buffer.extend_from_slice(&audio);
                     }
                     RealtimeServerEvent::ResponseOutputAudioDone(_) => {
+                        // Keep the buffer: a response can hold several audio items.
                         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("response.wav");
                         save_pcm_wav(&path, &audio_buffer)?;
-                        audio_buffer.clear();
                         println!("reader: saved {}", path.display());
                     }
                     RealtimeServerEvent::ResponseDone(event) => {

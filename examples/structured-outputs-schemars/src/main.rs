@@ -3,8 +3,8 @@ use std::error::Error;
 use async_openai::{
     types::chat::{
         ChatCompletionRequestMessage, ChatCompletionRequestSystemMessage,
-        ChatCompletionRequestUserMessage, CreateChatCompletionRequestArgs, ResponseFormat,
-        ResponseFormatJsonSchema,
+        ChatCompletionRequestUserMessage, CreateChatCompletionRequestArgs, ReasoningEffort,
+        ResponseFormat, ResponseFormatJsonSchema,
     },
     Client,
 };
@@ -40,8 +40,9 @@ pub async fn structured_output<T: serde::Serialize + DeserializeOwned + JsonSche
     };
 
     let request = CreateChatCompletionRequestArgs::default()
-        .max_tokens(512u32)
-        .model("gpt-4o-mini")
+        .max_completion_tokens(512u32)
+        .reasoning_effort(ReasoningEffort::None)
+        .model("gpt-6-luna")
         .messages(messages)
         .response_format(response_format)
         .build()?;

@@ -31,7 +31,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     println!("models via middleware: {}", models.data[0].id);
 
     let request = CreateChatCompletionRequestArgs::default()
-        .model("gpt-4o-mini")
+        .model("gpt-6-luna")
         .messages([ChatCompletionRequestUserMessageArgs::default()
             .content("Say hello through middleware")
             .build()?
@@ -95,7 +95,7 @@ fn build_service(
                         .status(200)
                         .header("content-type", "application/json")
                         .body(reqwest::Body::from(
-                            r#"{"object":"list","data":[{"id":"gpt-4o-mini","object":"model","created":0,"owned_by":"openai"}]}"#,
+                            r#"{"object":"list","data":[{"id":"gpt-6-luna","object":"model","created":0,"owned_by":"openai"}]}"#,
                         ))
                         .unwrap(),
                     "/chat/completions" => HttpResponse::builder()
@@ -106,8 +106,8 @@ fn build_service(
                             // the parser local; middleware only controls the
                             // request open/retry phase.
                             concat!(
-                                "data: {\"id\":\"chatcmpl-demo\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"hello\"},\"finish_reason\":null}],\"created\":0,\"model\":\"gpt-4o-mini\",\"object\":\"chat.completion.chunk\"}\n\n",
-                                "data: {\"id\":\"chatcmpl-demo\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"created\":0,\"model\":\"gpt-4o-mini\",\"object\":\"chat.completion.chunk\"}\n\n",
+                                "data: {\"id\":\"chatcmpl-demo\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"hello\"},\"finish_reason\":null}],\"created\":0,\"model\":\"gpt-6-luna\",\"object\":\"chat.completion.chunk\"}\n\n",
+                                "data: {\"id\":\"chatcmpl-demo\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"world\"},\"finish_reason\":\"stop\"}],\"created\":0,\"model\":\"gpt-6-luna\",\"object\":\"chat.completion.chunk\"}\n\n",
                                 "data: [DONE]\n\n"
                             ),
                         ))
