@@ -29,7 +29,7 @@ cargo run
 
 **NOTE: an api key parameter is used for compatibility with OpenAI's API spec, but it is ignored by Ollama (it can be any value).**
 
-See the [Ollama OpenAI Compatibility docs](https://github.com/ollama/ollama/blob/main/docs/openai.md) for more details on what Ollama supports.
+See the [Ollama OpenAI Compatibility docs](https://docs.ollama.com/api/openai-compatibility) for more details on what Ollama supports.
 
 ## Response
 
