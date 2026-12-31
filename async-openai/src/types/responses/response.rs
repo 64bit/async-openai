@@ -3375,10 +3375,27 @@ pub struct AnyItemReference {
     pub id: String,
 }
 
+/// A message returned by the list input items endpoint.
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+#[serde(untagged)]
+pub enum MessageResource {
+    Output(OutputMessage),
+    Input(InputMessageResource),
+}
+
+/// The input message resource includes an ID that requests do not require.
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+pub struct InputMessageResource {
+    /// The unique ID of the message input.
+    pub id: String,
+    #[serde(flatten)]
+    pub message: InputMessage,
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ItemResourceItem {
-    Message(MessageItem),
+    Message(MessageResource),
     FileSearchCall(FileSearchToolCall),
     ComputerCall(ComputerToolCall),
     ComputerCallOutput(ComputerToolCallOutputResource),
@@ -3412,8 +3429,9 @@ pub enum ItemResourceItem {
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 #[serde(untagged)]
 pub enum ItemResource {
-    ItemReference(AnyItemReference),
+    // The reference fallback accepts any object with an id and ignores extra fields.
     Item(ItemResourceItem),
+    ItemReference(AnyItemReference),
 }
 
 /// A list of Response items.

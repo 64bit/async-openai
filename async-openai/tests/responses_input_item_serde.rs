@@ -1,12 +1,69 @@
 #![cfg(feature = "response-types")]
 
 use async_openai::types::responses::{
-    EasyInputContent, ImageDetail, InputContent, InputItem, InputRole, Item, MessageItem,
-    MessageType, OutputItem, ResponseStreamEvent, ResponseTextParam, Role,
-    TextResponseFormatConfiguration, WebSearchApproximateLocation,
+    EasyInputContent, ImageDetail, InputContent, InputItem, InputRole, Item, ItemResource,
+    ItemResourceItem, MessageItem, MessageType, OutputItem, ResponseItemList, ResponseStreamEvent,
+    ResponseTextParam, Role, TextResponseFormatConfiguration, WebSearchApproximateLocation,
     WebSearchApproximateLocationType, WebSearchCallStatus,
 };
 use serde_json::json;
+
+#[test]
+fn response_input_items_preserve_message_and_tool_payloads() {
+    let page = json!({
+        "object": "list",
+        "first_id": "msg_1",
+        "last_id": "fco_1",
+        "has_more": false,
+        "data": [
+            {
+                "id": "msg_1", "type": "message", "role": "user",
+                "content": [{"type": "input_text", "text": "Look up the sample."}]
+            },
+            {
+                "id": "msg_2", "type": "message", "role": "assistant", "status": "completed",
+                "content": [{"type": "output_text", "text": "Checking.", "annotations": [], "logprobs": []}]
+            },
+            {
+                "id": "fc_1", "type": "function_call", "status": "completed",
+                "call_id": "call_1", "name": "lookup", "arguments": r#"{"sample":"A"}"#
+            },
+            {
+                "id": "fco_1", "type": "function_call_output", "status": "completed",
+                "call_id": "call_1", "output": "42"
+            }
+        ]
+    });
+    let items: ResponseItemList = serde_json::from_value(page.clone()).unwrap();
+
+    assert!(matches!(
+        items.data.as_slice(),
+        [
+            ItemResource::Item(ItemResourceItem::Message(_)),
+            ItemResource::Item(ItemResourceItem::Message(_)),
+            ItemResource::Item(ItemResourceItem::FunctionCall(_)),
+            ItemResource::Item(ItemResourceItem::FunctionCallOutput(_))
+        ]
+    ));
+    assert_eq!(serde_json::to_value(items).unwrap(), page);
+}
+
+#[test]
+fn response_input_items_still_accept_references() {
+    for value in [
+        json!({"id": "item_1"}),
+        json!({"id": "item_1", "type": null}),
+        json!({"id": "item_1", "type": "item_reference"}),
+        json!({"id": "item_1", "type": "unknown_item"}),
+    ] {
+        let item: ItemResource = serde_json::from_value(value.clone()).unwrap();
+        let ItemResource::ItemReference(reference) = item else {
+            panic!("expected a reference for {value}");
+        };
+        assert_eq!(reference.id, "item_1");
+        assert_eq!(reference.r#type.as_deref(), value["type"].as_str());
+    }
+}
 
 #[test]
 fn input_item_easy_message_without_type_defaults_and_serializes_canonically() {
